@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PREDATOR</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        /* ===== PREDATOR: CASE FILE NOIR (NO PINK, NO CUTE) ===== */
+        --ink: #e9eef5;
+        --ink-soft: rgba(233, 238, 245, 0.78);
+
+        /* paper is slightly warm-gray for comfort */
+        --paper: #e6e9ee;
+        --paper2: #d6dbe3;
+
+        --panel1: #1b2430;
+        --panel2: #0b1016;
+        --panel3: #101826;
+        --panel4: #05070a;
+
+        --moss: #3f6158; /* muted sick green */
+        --accent: #9b1c22; /* deep blood red (NOT pink) */
+        --accent2: rgba(155, 28, 34, 0.16);
+
+        --shadow: rgba(0, 0, 0, 0.52);
+        --shadow2: rgba(0, 0, 0, 0.28);
+
+        --focus: 0 0 0 3px rgba(155, 28, 34, 0.28);
+
+        --r-sm: 12px;
+        --r-md: 16px;
+        --r-lg: 22px;
+        --r-xl: 28px;
+
+        --ui:
+          "Nunito", ui-rounded, system-ui, -apple-system, Segoe UI, Roboto,
+          Arial;
+        --display: "Fraunces", ui-serif, Georgia, serif;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: var(--ui);
+        background:
+          radial-gradient(
+            900px 650px at 20% 12%,
+            rgba(63, 97, 88, 0.16),
+            transparent 55%
+          ),
+          radial-gradient(
+            900px 650px at 80% 18%,
+            rgba(155, 28, 34, 0.12),
+            transparent 55%
+          ),
+          radial-gradient(
+            900px 900px at 50% 100%,
+            rgba(0, 0, 0, 0.58),
+            transparent 60%
+          ),
+          linear-gradient(180deg, #070a0f, #030406);
+        overflow-x: hidden;
+      }
+
+      .skip {
+        position: absolute;
+        left: -999px;
+        top: 10px;
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        font-weight: 900;
+        z-index: 9999;
+        color: #0b1016;
+      }
+      .skip:focus {
+        left: 10px;
+        outline: none;
+        box-shadow: var(--focus);
+      }
+
+      /* ===== subtle ambient overlays (no cute elements) ===== */
+      .bg-drift {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.82;
+        background-image:
+          radial-gradient(#ffffff10 1px, transparent 1px),
+          radial-gradient(#9b1c2210 1px, transparent 1px);
+        background-size:
+          200px 200px,
+          140px 140px;
+        filter: blur(0.2px);
+        animation: drift 60s linear infinite;
+        mix-blend-mode: screen;
+      }
+      @keyframes drift {
+        from {
+          background-position:
+            0 0,
+            0 0;
+        }
+        to {
+          background-position:
+            900px 1600px,
+            700px 1200px;
+        }
+      }
+
+      .noise {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.1;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+        mix-blend-mode: overlay;
+      }
+
+      .leaves {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bg-drift {
+          animation: none !important;
+        }
+        * {
+          scroll-behavior: auto !important;
+        }
+      }
+
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 40px 16px 90px;
+        position: relative;
+      }
+
+      /* ===== header sign (metal badge) ===== */
+      .sign {
+        position: relative;
+        margin: 0 auto 18px;
+        max-width: 900px;
+        border-radius: var(--r-xl);
+        background: linear-gradient(180deg, var(--panel1), var(--panel2));
+        box-shadow: 0 22px 55px var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+
+      .sign:before {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        border-radius: calc(var(--r-xl) - 8px);
+        background:
+          radial-gradient(
+            18px 18px at 10% 25%,
+            rgba(255, 255, 255, 0.1),
+            transparent 55%
+          ),
+          radial-gradient(
+            16px 16px at 75% 60%,
+            rgba(0, 0, 0, 0.4),
+            transparent 60%
+          ),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 40%),
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.05) 0 1px,
+            transparent 1px 10px
+          );
+        opacity: 0.75;
+        pointer-events: none;
+      }
+
+      .sign:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          900px 240px at 35% 0%,
+          rgba(255, 255, 255, 0.08),
+          transparent 55%
+        );
+        pointer-events: none;
+        opacity: 0.75;
+      }
+
+      .sign-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 18px 10px;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--r-lg);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          0 10px 20px rgba(0, 0, 0, 0.22);
+      }
+
+      .brand .logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        background:
+          radial-gradient(circle at 30% 30%, #ffffff, #b9c6d6 65%),
+          linear-gradient(180deg, #3a4758, #1a212a);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+      .brand .logo:before {
+        content: "";
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        width: 20px;
+        height: 20px;
+        border-radius: 10px;
+        background: radial-gradient(
+          circle at 45% 45%,
+          #ffffff,
+          var(--accent) 78%
+        );
+        opacity: 0.75;
+        filter: blur(0.1px);
+      }
+      .brand .logo:after {
+        content: "";
+        position: absolute;
+        inset: -20%;
+        background: linear-gradient(
+          120deg,
+          transparent 40%,
+          rgba(255, 255, 255, 0.22),
+          transparent 60%
+        );
+        transform: rotate(18deg) translateX(-40%);
+        animation: gloss 6s infinite ease-in-out;
+        pointer-events: none;
+      }
+      @keyframes gloss {
+        0% {
+          transform: rotate(18deg) translateX(-60%);
+          opacity: 0;
+        }
+        20% {
+          opacity: 0.18;
+        }
+        100% {
+          transform: rotate(18deg) translateX(60%);
+          opacity: 0;
+        }
+      }
+
+      .titleBox {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.1;
+      }
+      .titleBox h1 {
+        margin: 0;
+        color: #f2f6ff;
+        letter-spacing: 0.18em;
+        font-weight: 900;
+        font-size: clamp(18px, 2.55vw, 28px);
+        text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+        font-family: var(--display);
+      }
+      .titleBox .sub {
+        margin-top: 7px;
+        color: rgba(242, 246, 255, 0.76);
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        opacity: 0.95;
+        font-weight: 900;
+        font-family: var(--ui);
+        text-transform: uppercase;
+      }
+
+      .userTag {
+        padding: 10px 14px;
+        border-radius: var(--r-md);
+        background: rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: rgba(242, 246, 255, 0.92);
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        text-align: right;
+        min-width: 190px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        text-transform: uppercase;
+      }
+      .userTag small {
+        display: block;
+        font-weight: 900;
+        opacity: 0.78;
+        letter-spacing: 0.08em;
+        margin-top: 3px;
+        text-transform: none;
+      }
+
+      /* ===== tabs ===== */
+      .tabs {
+        display: flex;
+        gap: 10px;
+        padding: 10px 16px 18px;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .tab {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        padding: 11px 16px;
+        border-radius: 14px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.07),
+          rgba(0, 0, 0, 0.24)
+        );
+        color: rgba(242, 246, 255, 0.94);
+        font-weight: 1000;
+        letter-spacing: 0.08em;
+        box-shadow:
+          0 10px 22px rgba(0, 0, 0, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition:
+          transform 0.12s ease,
+          filter 0.12s ease,
+          background 0.12s ease,
+          box-shadow 0.12s ease;
+        text-transform: uppercase;
+      }
+      .tab:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+      }
+      .tab:active {
+        transform: translateY(0);
+      }
+      .tab:focus-visible {
+        outline: none;
+        box-shadow:
+          0 10px 22px rgba(0, 0, 0, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          var(--focus);
+      }
+
+      .tab[aria-selected="true"] {
+        background: linear-gradient(
+          180deg,
+          rgba(155, 28, 34, 0.22),
+          rgba(0, 0, 0, 0.22)
+        );
+        border-color: rgba(155, 28, 34, 0.55);
+        box-shadow:
+          0 14px 28px rgba(0, 0, 0, 0.36),
+          0 0 0 3px rgba(155, 28, 34, 0.12) inset;
+      }
+
+      /* ===== board (case frame) ===== */
+      .board {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 18px;
+        border-radius: 30px;
+        background: linear-gradient(180deg, #0f161f, #05070a);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 26px 60px var(--shadow);
+        position: relative;
+      }
+      .board:before {
+        content: "";
+        position: absolute;
+        inset: 14px;
+        border-radius: 24px;
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.04) 0 1px,
+            transparent 1px 16px
+          ),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 30%);
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .paper {
+        position: relative;
+        z-index: 1;
+        border-radius: 18px;
+        background:
+          radial-gradient(
+            900px 380px at 20% 0%,
+            rgba(155, 28, 34, 0.06),
+            transparent 55%
+          ),
+          radial-gradient(
+            900px 380px at 80% 0%,
+            rgba(63, 97, 88, 0.06),
+            transparent 55%
+          ),
+          linear-gradient(180deg, var(--paper), var(--paper2));
+        border: 1px solid rgba(5, 7, 10, 0.35);
+        box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+        padding: 18px;
+        color: #0b1016;
+      }
+
+      /* ===== welcome chip (now minimal, not cute) ===== */
+      .welcomeRow {
+        display: flex;
+        justify-content: center;
+      }
+      .welcome {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.74);
+        border: 1px solid rgba(11, 16, 22, 0.18);
+        box-shadow: 0 12px 22px rgba(0, 0, 0, 0.14);
+        font-weight: 1000;
+        letter-spacing: 0.14em;
+        margin: 2px auto 16px;
+        user-select: none;
+        text-transform: uppercase;
+      }
+      .welcome .mush {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 45% 45%, #fff, var(--accent) 70%);
+        box-shadow: 0 0 0 3px rgba(155, 28, 34, 0.1);
+      }
+
+      /* ===== inner grid ===== */
+      .grid {
+        display: grid;
+        grid-template-columns: 270px 1fr;
+        gap: 16px;
+      }
+
+      @media (max-width: 820px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .userTag {
+          min-width: unset;
+        }
+      }
+
+      .side,
+      .main {
+        border-radius: 16px;
+        border: 1px dashed rgba(11, 16, 22, 0.24);
+        background: rgba(255, 255, 255, 0.62);
+        padding: 14px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .pfp {
+        width: 114px;
+        height: 114px;
+        border-radius: 24px;
+        border: 1px solid rgba(11, 16, 22, 0.18);
+        box-shadow: 0 14px 24px rgba(0, 0, 0, 0.18);
+        margin: 0 auto 10px;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(180deg, #f0f3f8, #dfe6ee);
+        padding: 6px;
+      }
+      .pfp img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        background: #dfe6ee;
+        border-radius: 18px;
+        filter: saturate(0.88) contrast(1.06);
+      }
+
+      .name {
+        text-align: center;
+        font-weight: 1000;
+        letter-spacing: 0.12em;
+        margin: 8px 0 4px;
+        font-size: 16px;
+        text-transform: uppercase;
+      }
+      .handle {
+        text-align: center;
+        color: rgba(11, 16, 22, 0.68);
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        font-size: 12px;
+        margin: 0 0 12px;
+      }
+
+      .mini {
+        background: rgba(255, 255, 255, 0.66);
+        border: 1px solid rgba(11, 16, 22, 0.14);
+        border-radius: 14px;
+        padding: 10px 12px;
+      }
+      .mini .tag {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        font-weight: 1000;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .mini .tag .clover {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 45% 45%, #fff, var(--accent) 72%);
+        box-shadow: 0 0 0 3px rgba(155, 28, 34, 0.1);
+        display: inline-block;
+      }
+      .mini p {
+        margin: 8px 0 0;
+        color: rgba(11, 16, 22, 0.8);
+        font-weight: 850;
+        font-size: 12.8px;
+        line-height: 1.38;
+      }
+
+      .sectionTitle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: linear-gradient(
+          180deg,
+          rgba(155, 28, 34, 0.1),
+          rgba(255, 255, 255, 0.14)
+        );
+        border: 1px solid rgba(11, 16, 22, 0.16);
+        font-weight: 1000;
+        letter-spacing: 0.14em;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+      }
+      .sectionTitle small {
+        color: rgba(11, 16, 22, 0.68);
+        font-weight: 900;
+        letter-spacing: 0.08em;
+      }
+
+      .content {
+        padding: 4px 8px 10px;
+      }
+
+      /* ===== story formatting (eye-friendly) ===== */
+      .para {
+        margin: 0 0 14px;
+        font-weight: 780;
+        color: rgba(11, 16, 22, 0.92);
+        font-size: 15.6px;
+        line-height: 1.78;
+        text-rendering: optimizeLegibility;
+        max-width: 66ch;
+      }
+      .para strong {
+        font-weight: 1000;
+      }
+      .dropcap:first-letter {
+        float: left;
+        font-size: 50px;
+        line-height: 0.95;
+        padding: 4px 10px 0 0;
+        font-weight: 1000;
+        color: rgba(155, 28, 34, 0.92);
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+        font-family: var(--display);
+      }
+
+      .beat {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(11, 16, 22, 0.16);
+        background: rgba(155, 28, 34, 0.06);
+        font-weight: 1000;
+        letter-spacing: 0.1em;
+        margin: 4px 0 12px;
+        text-transform: uppercase;
+        color: rgba(11, 16, 22, 0.9);
+      }
+
+      .dialog {
+        margin: 10px 0 14px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(11, 16, 22, 0.14);
+        border-left: 4px solid rgba(155, 28, 34, 0.58);
+        font-weight: 820;
+        color: rgba(11, 16, 22, 0.92);
+        max-width: 72ch;
+      }
+      .dialog .q {
+        display: block;
+        margin: 0;
+      }
+
+      /* dossier utilities */
+      .stamp {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(155, 28, 34, 0.55);
+        background: rgba(155, 28, 34, 0.08);
+        color: rgba(11, 16, 22, 0.92);
+        font-weight: 1000;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin: 10px 0 14px;
+      }
+      .stamp .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(155, 28, 34, 0.95);
+        box-shadow: 0 0 0 3px rgba(155, 28, 34, 0.14);
+      }
+
+      .cameraBox {
+        margin: 12px 0 16px;
+        padding: 12px 12px;
+        border-radius: 16px;
+        background: rgba(0, 0, 0, 0.06);
+        border: 1px solid rgba(11, 16, 22, 0.14);
+        position: relative;
+        overflow: hidden;
+      }
+      .cameraBox:before {
+        content: "";
+        position: absolute;
+        inset: -40px;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(155, 28, 34, 0.16),
+          transparent 60%
+        );
+        animation: camPulse 2.8s ease-in-out infinite;
+      }
+      @keyframes camPulse {
+        0%,
+        100% {
+          transform: scale(0.96);
+          opacity: 0.45;
+        }
+        50% {
+          transform: scale(1.08);
+          opacity: 0.85;
+        }
+      }
+      .bip {
+        position: relative;
+        z-index: 1;
+        font-weight: 1000;
+        letter-spacing: 0.22em;
+        color: rgba(155, 28, 34, 0.95);
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.06);
+        line-height: 1.35;
+        text-transform: uppercase;
+      }
+
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+        animation: panelIn 0.18s ease both;
+      }
+      @keyframes panelIn {
+        from {
+          transform: translateY(6px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .credit {
+        text-align: center;
+        margin-top: 14px;
+        color: rgba(11, 16, 22, 0.64);
+        font-weight: 1000;
+        letter-spacing: 0.1em;
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 520px) {
+        .sign-top {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .brand {
+          justify-content: center;
+        }
+        .userTag {
+          text-align: center;
+        }
+        .tabs {
+          flex-wrap: wrap;
+        }
+        .para {
+          font-size: 15.2px;
+          line-height: 1.75;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <a class="skip" href="#content">skip to content</a>
+
+    <div class="bg-drift" aria-hidden="true"></div>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="leaves" aria-hidden="true" id="leaves"></div>
+
+    <div class="wrap">
+      <div class="sign">
+        <div class="sign-top">
+          <div class="brand">
+            <div class="logo" aria-hidden="true"></div>
+            <div class="titleBox">
+              <h1>PREDATOR</h1>
+              <div class="sub">SCENARIO 1 • THE MONSTER</div>
+            </div>
+          </div>
+
+          <div class="userTag">
+            AMORA
+            <small>@amoradears</small>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Menu">
+          <button
+            class="tab"
+            role="tab"
+            id="tab-home"
+            aria-selected="true"
+            aria-controls="home"
+            data-tab="home"
+          >
+            Home
+          </button>
+          <button
+            class="tab"
+            role="tab"
+            id="tab-about"
+            aria-selected="false"
+            aria-controls="about"
+            data-tab="about"
+          >
+            About
+          </button>
+          <button
+            class="tab"
+            role="tab"
+            id="tab-credit"
+            aria-selected="false"
+            aria-controls="credit"
+            data-tab="credit"
+          >
+            Credit
+          </button>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="paper">
+          <div class="welcomeRow">
+            <div class="welcome">
+              <span class="mush"></span>HAPPY READING!<span class="mush"></span>
+            </div>
+          </div>
+
+          <div class="grid">
+            <!-- LEFT -->
+            <aside class="side" aria-label="Profile card">
+              <div class="pfp">
+                <img src="assets/pfpamor.jpeg" alt="AMORA profile photo" />
+              </div>
+
+              <div class="name">AMORA</div>
+              <div class="handle">@amoradears</div>
+
+              <div class="mini">
+                <div class="tag"><span class="clover"></span> FILE SUMMARY</div>
+                <p>
+                  PREDATOR • Kasus “The Jaw Killer” menelan kota, dan meneror
+                  banyak orang.
+                </p>
+              </div>
+            </aside>
+
+            <!-- RIGHT -->
+            <main class="main" id="content">
+              <!-- HOME -->
+              <section
+                class="panel active"
+                id="home"
+                role="tabpanel"
+                aria-labelledby="tab-home"
+                tabindex="0"
+              >
+                <div class="sectionTitle">
+                  <span>ACT 1</span>
+                  <small>PREDATOR</small>
+                </div>
+
+                <div class="beat">Scene: Pelabuhan Barat, 22.31 WIB</div>
+
+                <p class="para dropcap">
+                  Angin dari laut berembus panjang dan berat, membawa aroma asin
+                  yang melekat di kulit seperti kenangan yang enggan hilang.
+                  Lampu-lampu parkiran tua berdiri di antara kontainer berkarat,
+                  cahayanya kuning pucat dan tidak sepenuhnya setia, berkedip
+                  pelan seolah ragu untuk tetap menyala.
+                </p>
+
+                <p class="para">
+                  Barnaby berdiri di bawah salah satu lingkaran cahaya itu,
+                  merasa seperti aktor yang lupa naskahnya sendiri. Ia sudah
+                  membayangkan pertemuan ini berkali-kali dalam kepalanya,
+                  tetapi ketika langkah itu akhirnya terdengar dari balik
+                  bayangan, semua skenario yang ia susun menguap begitu saja.
+                </p>
+
+                <p class="para">
+                  Simon keluar dari bayangan gelap tanpa tergesa. Ia berjalan
+                  seperti seseorang yang sudah berdamai dengan kenyataan bahwa
+                  dunia mungkin memburunya, tapi tidak benar-benar mampu
+                  menyentuhnya.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >Jarak di antara mereka tidak lebih dari satu meter.</span
+                  >
+                </div>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Lo keliatan capek,” kata Simon akhirnya, suaranya rendah
+                    dan stabil, seperti suara seseorang yang tidak pernah
+                    kehabisan napas.</span
+                  >
+                </div>
+
+                <div class="dialog">
+                  <span class="q"
+                    >Barnaby tertawa kecil, meski tawanya terdengar rapuh.
+                    “Negara lagi ribut, gue disuruh istirahat. Lucu banget,
+                    kan.”</span
+                  >
+                </div>
+
+                <p class="para">
+                  Tatapan Simon turun sejenak ke tangan Barnaby yang setengah
+                  tersembunyi di saku jaket. “Lo masih kerja?”
+                </p>
+
+                <div class="dialog"><span class="q">“Iya.”</span></div>
+
+                <div class="dialog">
+                  <span class="q">“Masih percaya mereka?”</span>
+                </div>
+
+                <p class="para">
+                  Pertanyaan itu tidak terdengar seperti sindiran. Lebih seperti
+                  seseorang yang benar-benar ingin tahu bagaimana dunia bekerja
+                  di kepala orang yang ia pilih untuk cari selama
+                  bertahun-tahun.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >Barnaby mengangkat bahu. “Gue percaya yang bener menurut
+                    gue.”</span
+                  >
+                </div>
+
+                <p class="para">
+                  Angin bertiup lebih kencang, dan rambut Simon tersibak dari
+                  sisi wajahnya. Cahaya lampu menyentuh garis rahangnya dengan
+                  jelas, dan di situlah Barnaby melihat sesuatu yang membuat
+                  perutnya mengencang.
+                </p>
+
+                <p class="para">
+                  Bekas luka melingkar, tipis tapi nyata, seperti bayangan
+                  cincin besi yang pernah menekan terlalu lama.
+                </p>
+
+                <p class="para">
+                  Ia tidak langsung berbicara. Ia hanya mendekat sedikit,
+                  matanya menelusuri pola itu dengan fokus yang nyaris
+                  menyakitkan.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Lu pernah pake alat penahan rahang?” katanya pelan.</span
+                  >
+                </div>
+
+                <p class="para">
+                  Simon tidak menjawab dengan cepat. Ia membiarkan kalimat itu
+                  menggantung di udara, seperti menimbang apakah kata-kata
+                  berikutnya akan mengubah segalanya atau tidak.
+                </p>
+
+                <div class="dialog">
+                  <span class="q">“Bekas lama,” jawabnya akhirnya.</span>
+                </div>
+
+                <p class="para">
+                  Tapi kata-kata itu tidak cukup untuk menenangkan sesuatu yang
+                  mulai bergerak di dalam ingatan Barnaby.
+                </p>
+
+                <p class="para">
+                  Ia tidak langsung mengingat. Bukan begitu cara trauma bekerja.
+                  Yang muncul lebih dulu adalah rasa, bau antiseptik, suara
+                  pintu baja berat, lampu putih yang terlalu terang, dan suara
+                  seseorang di balik kaca satu arah berkata dengan nada dingin:
+                </p>
+
+                <div class="cameraBox">
+                  <div class="bip">
+                    SUBJEK 07 AGRESIF. JANGAN DEKATI TANPA PENAHAN.
+                  </div>
+                </div>
+
+                <p class="para">
+                  Barnaby merasa jantungnya melambat, bukan karena tenang, tapi
+                  karena terlalu terkejut untuk berdetak normal.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Project,” ia berbisik, lebih pada dirinya sendiri daripada
+                    pada Simon.</span
+                  >
+                </div>
+
+                <p class="para">
+                  Simon menatapnya lama, dan untuk pertama kalinya ada sesuatu
+                  yang berbeda di wajahnya. Bukan kebingungan. Bukan kemarahan.
+                  Sesuatu yang hampir menyerupai pengakuan.
+                </p>
+
+                <div class="dialog"><span class="q">Ia mengangguk.</span></div>
+
+                <p class="para">
+                  Dan dunia Barnaby, yang selama ini ia pikir berdiri di atas
+                  tanah yang kokoh, bergeser satu derajat.
+                </p>
+
+                <div class="stamp">
+                  <span class="dot"></span> Bertahun-Tahun yang Lalu
+                </div>
+
+                <p class="para dropcap">
+                  Fasilitas itu tidak memiliki papan nama. Tidak ada lambang
+                  kementerian di gerbangnya. Dari luar, bangunannya tampak
+                  seperti gudang riset biasa yang terlupakan di pinggir kota
+                  industri. Beton abu-abu. Jendela kecil. Tidak ada yang menarik
+                  perhatian.
+                </p>
+
+                <p class="para">
+                  Tapi di dalamnya, dunia berjalan dengan suhu yang berbeda.
+                </p>
+
+                <p class="para">
+                  Lorong-lorongnya putih, terlalu putih, seolah warna lain
+                  dianggap gangguan. Lampu menyala tanpa jeda, membuat waktu
+                  terasa datar dan tidak punya pagi atau malam. Udara di
+                  dalamnya dingin, bukan karena pendingin ruangan, melainkan
+                  karena sesuatu yang lebih dalam karena tempat itu tidak
+                  dirancang untuk manusia merasa nyaman.
+                </p>
+
+                <p class="para">
+                  Barnaby baru berumur 18 waktu itu. Anak magang. Masih terlalu
+                  muda untuk tahu bahwa beberapa proyek tidak pernah benar-benar
+                  selesai.
+                </p>
+
+                <p class="para">
+                  Ia tidak diberi gambaran lengkap. Hanya potongan-potongan
+                  perintah.
+                </p>
+
+                <div class="dialog">
+                  <span class="q">“Kamu masuk hari ini.”</span>
+                </div>
+
+                <p class="para">Masuk ke mana, pak?</p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Unit bawah. Subjek 07 butuh pemberian makan. Kami
+                    kekurangan pegawai.”</span
+                  >
+                </div>
+
+                <p class="para">
+                  Barnaby masih ingat bagaimana dua orang teknisi di ruang
+                  kontrol saling pandang saat namanya disebut. Tatapannya bukan
+                  tatapan simpati.
+                </p>
+
+                <p class="para">
+                  Pintu baja ke unit bawah terbuka dengan suara berat yang
+                  menggema panjang. Tangga menurun membawa Barnaby ke ruangan
+                  yang lebih dingin lagi, lebih sunyi, lebih tertutup.
+                </p>
+
+                <p class="para">
+                  Sel itu besar, tapi terasa sempit karena rantai yang membatasi
+                  ruang gerak di tengahnya.
+                </p>
+
+                <p class="para">
+                  Dan di sanalah ia melihatnya untuk pertama kali.
+                </p>
+
+                <p class="para"><strong>Subjek 07.</strong></p>
+
+                <p class="para">
+                  Tinggi bahkan dalam posisi setengah membungkuk. Bahu lebar.
+                  Lengan terikat rantai baja tebal yang mengunci pergelangan
+                  tangan ke cincin besi di dinding. Pergelangan kaki pun sama.
+                  Di wajahnya terpasang masker jeruji besi yang menutup rahang
+                  dan sebagian pipi, terikat dengan sabuk kulit di belakang
+                  kepala.
+                </p>
+
+                <p class="para">
+                  Matanya adalah satu-satunya bagian yang bebas.
+                </p>
+
+                <p class="para">
+                  Tidak merah oleh marah. Tidak liar seperti yang Barnaby
+                  bayangkan dari laporan tertulis. Lebih tepat jika disebut
+                  kosong, seperti seseorang yang tidak pernah diajari bahwa
+                  dunia bisa berbeda. Barnaby bahkan berpikir, apakah dia
+                  manusia? dia tidak terlihat seperti itu.
+                </p>
+
+                <p class="para">
+                  Hari pertama, begitu Barnaby melangkah dua meter ke dalam sel,
+                  Subjek 07 menerjang. Rantai berderak keras, logam menghantam
+                  logam. Masker besi berbenturan dengan jeruji.
+                </p>
+
+                <p class="para">
+                  Barnaby hampir mundur, tapi suara dari speaker di atas kepala
+                  berkata, “Tetap di posisi, jangan panik.”
+                </p>
+
+                <p class="para">
+                  Ia menaruh nampan makanan di lantai, sedikit lebih jauh dari
+                  jangkauan rantai. Ia tidak membawa tongkat kejut seperti
+                  pegawai lain. Tidak ada sarung tangan tebal.
+                </p>
+
+                <div class="dialog">
+                  <span class="q">Ia duduk di lantai.</span>
+                </div>
+
+                <p class="para">
+                  Gerakan itu membuat ruang kontrol di atas terdiam beberapa
+                  detik.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Lu pasti kesel,” Barnaby berkata pelan, walaupun ia tahu
+                    makhluk di depannya mungkin tidak memahami satu kata
+                    pun.</span
+                  >
+                </div>
+
+                <p class="para">Tidak ada jawaban.</p>
+
+                <p class="para">
+                  Subjek 07 masih menatapnya, napas berat keluar melalui celah
+                  masker.
+                </p>
+
+                <p class="para">Hari kedua, Barnaby masuk lagi.</p>
+
+                <p class="para">Hari ketiga, ia berbicara lebih banyak.</p>
+
+                <p class="para">
+                  Tentang hal-hal sepele. Tentang kopi yang terlalu pahit di
+                  kantin atas. Tentang betapa menyebalkannya lift yang sering
+                  macet.
+                </p>
+
+                <p class="para">
+                  Laporan resmi mengatakan bahwa Subjek 07 tidak menunjukkan
+                  respons linguistik. Bahwa ia hanya bereaksi pada stimulus
+                  fisik.
+                </p>
+
+                <p class="para">
+                  Tapi Barnaby mulai melihat sesuatu yang tidak tertulis.
+                </p>
+
+                <p class="para">
+                  Setiap kali ia menyebut suara yang sama dengan intonasi yang
+                  sama, agresi itu berkurang sepersekian. Bukan karena takut.
+                  Lebih seperti pengenalan.
+                </p>
+
+                <p class="para">
+                  Suatu siang, ketika ia berdiri terlalu lama di depan sel, ia
+                  menghela napas dan berkata dengan nada jengah, “Gue capek
+                  manggil lu Subjek 07 terus. Kayak barang inventaris.”
+                </p>
+
+                <p class="para">Ia tersenyum kecil pada dirinya sendiri.</p>
+
+                <div class="dialog">
+                  <span class="q">“Gue panggil lu Simon aja.”</span>
+                </div>
+
+                <p class="para">
+                  Tidak ada perubahan drastis saat itu. Tidak ada momen
+                  dramatis.
+                </p>
+
+                <p class="para">
+                  Tapi minggu berikutnya, ketika Barnaby masuk dan berkata,
+                  “Simon,” makhluk itu berhenti meronta lebih cepat daripada
+                  biasanya.
+                </p>
+
+                <p class="para">Barnaby menyebutnya kemajuan.</p>
+
+                <p class="para">
+                  Lambat-lambat, ia mulai mengajarkan kata-kata sederhana. Air,
+                  Duduk, Tenang.
+                </p>
+
+                <p class="para">
+                  Ia bahkan meminta izin untuk memotong rambut Simon yang
+                  terlalu panjang hingga menutupi mata. Atasan menyetujui, bukan
+                  karena peduli, tapi karena mereka ingin melihat apakah
+                  kepatuhan itu konsisten.
+                </p>
+
+                <p class="para">
+                  Barnaby masuk dengan gunting kecil dan tangan gemetar. Simon
+                  duduk lebih tenang hari itu. Rantai tetap tegang, tapi tidak
+                  berderak.
+                </p>
+
+                <p class="para">
+                  Ia tidak pernah tahu apakah Simon benar-benar memahami bahasa
+                  atau hanya memahami dirinya. Tapi ada perbedaan antara cara
+                  Simon bereaksi pada Barnaby dan cara ia bereaksi pada orang
+                  lain.
+                </p>
+
+                <p class="para">
+                  Ketika pegawai lain mencoba masuk menggantikan Barnaby,
+                  hasilnya kacau.
+                </p>
+
+                <p class="para">
+                  Satu teknisi kehilangan sebagian daun telinga karena gigitan
+                  melalui celah masker. Dua orang terjatuh saat mencoba memasang
+                  alat penahan tambahan.
+                </p>
+
+                <p class="para">
+                  Ruang kontrol akhirnya memanggil Barnaby kembali.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Hanya kamu yang bisa membuatnya patuh.”</span
+                  >
+                </div>
+
+                <p class="para">Barnaby tidak pernah menyukai kata itu.</p>
+
+                <p class="para"><strong>Patuh.</strong></p>
+
+                <p class="para">Seolah yang ia lakukan adalah menjinakkan.</p>
+
+                <p class="para">
+                  Padahal yang ia lakukan hanya duduk dan berbicara.
+                </p>
+
+                <p class="para">
+                  Beberapa bulan kemudian, masa magangnya selesai. Surat
+                  pemindahan turun tanpa diskusi. Tidak ada ucapan terima kasih.
+                  Tidak ada penjelasan.
+                </p>
+
+                <p class="para">
+                  Hari terakhir, ia berdiri di depan sel, menatap sosok yang
+                  kini duduk lebih tenang di tengah rantai.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Gue pindah kota,” katanya pelan. “Jangan bikin
+                    ribut.”</span
+                  >
+                </div>
+
+                <p class="para">
+                  Simon berdiri di balik masker jeruji besi, matanya mengikuti
+                  Barnaby sampai pintu baja itu tertutup.
+                </p>
+
+                <p class="para">Barnaby tidak pernah melihat wajahnya.</p>
+
+                <p class="para">
+                  Ia pergi dengan keyakinan bahwa proyek itu akan tetap
+                  terkunci.
+                </p>
+
+                <p class="para">
+                  Bahwa dunia di bawah tanah itu akan tetap berada di bawah
+                  tanah.
+                </p>
+
+                <div class="stamp">
+                  <span class="dot"></span> Kembali ke Pelabuhan Barat
+                </div>
+
+                <p class="para dropcap">
+                  Dan kini, bertahun-tahun kemudian, di pelabuhan yang berangin,
+                  bekas lingkaran besi di rahang Simon berdiri sebagai bukti
+                  bahwa sesuatu memang pernah menekan terlalu lama.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Setelah lo pergi,” Simon berkata pelan, “mereka coba ganti
+                    penahan.”</span
+                  >
+                </div>
+
+                <p class="para">
+                  Ia menyentuh bekas di rahangnya dengan dua jari.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Mereka pikir kalau alatnya lebih kuat, gua bakal lebih
+                    jinak.”</span
+                  >
+                </div>
+
+                <div class="dialog">
+                  <span class="q">Barnaby menelan ludah. “Dan lu?”</span>
+                </div>
+
+                <p class="para">Tatapan Simon tidak bergetar.</p>
+
+                <div class="dialog">
+                  <span class="q">“Gua berhenti nurut.”</span>
+                </div>
+
+                <p class="para">
+                  Angin menyapu aspal, membawa suara ombak yang jauh.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Gua habisin mereka di unit itu,” lanjutnya tanpa emosi
+                    berlebihan. “Karena gua ngerti satu hal.”</span
+                  >
+                </div>
+
+                <div class="dialog"><span class="q">“Apa?”</span></div>
+
+                <div class="dialog">
+                  <span class="q">“Lo pergi bukan karena benci gua.”</span>
+                </div>
+
+                <p class="para">
+                  Kalimat itu terasa seperti pukulan pelan di dada Barnaby.
+                </p>
+
+                <div class="dialog">
+                  <span class="q"
+                    >“Gua keluar,” Simon melanjutkan. “Gua belajar sendiri.
+                    Bahasa, kota, makanan, dan banyak hal.”</span
+                  >
+                </div>
+
+                <p class="para">
+                  Tatapannya kembali pada Barnaby, lebih lembut dari yang
+                  seharusnya dimiliki seseorang yang baru saja mengakui
+                  pembantaian bertahun-tahun lalu.
+                </p>
+
+                <div class="dialog">
+                  <span class="q">“Yang gua inget cuma satu.”</span>
+                </div>
+
+                <p class="para">Barnaby hampir tidak berani bertanya.</p>
+
+                <div class="dialog"><span class="q">“Nama gua.”</span></div>
+
+                <p class="para">
+                  Keheningan di antara mereka bukan lagi kosong. Ia penuh oleh
+                  sesuatu yang lebih berat dari masa lalu dan lebih berbahaya
+                  dari masa kini.
+                </p>
+
+                <p class="para">Simon bukan lagi Subjek 07.</p>
+
+                <p class="para">
+                  Ia adalah sesuatu yang pernah dijinakkan bukan oleh rantai,
+                  melainkan oleh satu orang yang duduk di lantai sel dan
+                  berbicara tentang kopi.
+                </p>
+
+                <p class="para">
+                  Dan mungkin, yang paling menakutkan bagi Barnaby bukanlah
+                  bahwa Simon telah menjadi pemburu.
+                </p>
+
+                <p class="para">
+                  Melainkan bahwa ia menjadi pemburu dengan ingatan yang utuh.
+                </p>
+
+                <p class="para">
+                  Dan ia memilih untuk datang bukan untuk menghancurkan Barnaby.
+                </p>
+
+                <p class="para">
+                  Melainkan untuk berdiri di depannya, dengan nama yang
+                  diberikan olehnya sendiri.
+                </p>
+
+                <div class="credit">— END OF ACT 1 —</div>
+              </section>
+              <!-- /HOME -->
+
+              <!-- ABOUT -->
+              <section
+                class="panel"
+                id="about"
+                role="tabpanel"
+                aria-labelledby="tab-about"
+                tabindex="0"
+              >
+                <div class="sectionTitle">
+                  <span>ABOUT</span>
+                  <small>PREDATOR</small>
+                </div>
+                <div class="content">
+                  <p class="para">
+                    <strong>AMORA (@amoradears)</strong> — halaman khusus untuk
+                    narasi AU PREDATOR. Semua konten di sini adalah fiksi.
+                  </p>
+                  <div class="dialog">
+                    <span class="q">
+                      ⚠️ Warning: dark romance, crime thriller, kekerasan
+                      tersirat, trauma.
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- CREDIT -->
+              <section
+                class="panel"
+                id="credit"
+                role="tabpanel"
+                aria-labelledby="tab-credit"
+                tabindex="0"
+              >
+                <div class="sectionTitle">
+                  <span>CREDIT</span>
+                  <small>AUTHOR</small>
+                </div>
+                <div class="content">
+                  <p class="para">
+                    AU ini murni dari penulis dan bersifat fiksi.
+                  </p>
+                  <p class="para">
+                    Made by: <strong>AMORA (@amoradears)</strong>.
+                  </p>
+                  <div class="dialog">
+                    <span class="q">
+                      📌 Mohon support author. Semua karakter dan kejadian tidak
+                      nyata.
+                    </span>
+                  </div>
+                </div>
+              </section>
+            </main>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+      // ======================
+      // 1) Floating leaves (disabled)
+      // ======================
+      const leaves = document.getElementById("leaves");
+      if (leaves) leaves.innerHTML = "";
+
+      // ======================
+      // 2) Tabs (Home/About/Credit) + Keyboard support
+      // ======================
+      const tabs = Array.from(document.querySelectorAll(".tab"));
+      const panels = Array.from(document.querySelectorAll(".panel"));
+
+      function showTab(id, focusPanel = false) {
+        panels.forEach((p) => p.classList.toggle("active", p.id === id));
+        tabs.forEach((t) =>
+          t.setAttribute(
+            "aria-selected",
+            t.dataset.tab === id ? "true" : "false",
+          ),
+        );
+        if (focusPanel) document.getElementById(id)?.focus();
+      }
+
+      tabs.forEach((t) =>
+        t.addEventListener("click", () => showTab(t.dataset.tab, true)),
+      );
+
+      // Arrow navigation for tabs
+      document.querySelector(".tabs")?.addEventListener("keydown", (e) => {
+        const current = document.activeElement;
+        const idx = tabs.indexOf(current);
+        if (idx === -1) return;
+
+        let nextIdx = idx;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+        if (e.key === "ArrowLeft")
+          nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        if (e.key === "Home") nextIdx = 0;
+        if (e.key === "End") nextIdx = tabs.length - 1;
+
+        if (nextIdx !== idx) {
+          e.preventDefault();
+          tabs[nextIdx].focus();
+          showTab(tabs[nextIdx].dataset.tab, false);
+        }
+      });
+    </script>
+  </body>
+</html>
